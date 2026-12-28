@@ -1,0 +1,33 @@
+Visor Chess
+Copyright (C) 2026 Sara Fernandez Becerra
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. It comes with ABSOLUTELY NO WARRANTY. See LICENCIA-GPL-3.0.txt.
+
+Additional permission under GNU GPL version 3 section 7
+
+If you modify this Program, or any covered work, by linking or combining it
+with Google ML Kit, the Google Mobile Ads SDK, Google Play services or the
+libraries that Apple provides for its platforms (or a modified version of any
+of those libraries), containing parts covered by the terms of their respective
+licenses, the licensors of this Program grant you additional permission to
+convey the resulting work.
+
+You may also convey this Program through application stores such as the Apple
+App Store and Google Play, even if their terms add restrictions that the GNU
+GPL does not allow, as long as the corresponding source code remains available
+to everybody under the GNU GPL without those restrictions.
+
+These permissions cover only the code written for Visor Chess. They do not
+cover Stockfish, which belongs to its authors and is distributed under the GNU
+GPL version 3. Stockfish is included unmodified, runs as a separate program in
+its own worker, and Visor Chess talks to it only with UCI text messages.
+
+---
+
+Resumen en español (vale el texto en inglés): el código de Visor Chess es
+libre con licencia GPL v3 o posterior. Su autora permite además unirlo a las
+librerías de Google y de Apple que necesitan las apps y distribuirlo en sus
+tiendas. Ese permiso no afecta a Stockfish, que es de sus autores.
