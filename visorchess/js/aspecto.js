@@ -1,4 +1,4 @@
-// Aspecto: colores del tablero, piezas y colores generales. Todos los dibujos y combinaciones son propios.
+// Aspecto: colores del tablero, piezas y colores generales. Dibujos y combinaciones propios, menos las piezas de piezaslib.js (ahí están sus autores y licencias).
 (function(){
 const PT=window.PT,INK='#1d1633';
 /* ---------- Color ---------- */
@@ -18,10 +18,12 @@ grafito:{l:'#dfe0e3',d:'#767b84',h:'#ff9a4a',w:'#ffffff',b:'#1b1d21',p:'#6b7078'
 noche:{l:'#9aa3c7',d:'#414a78',h:'#4fd6c6',w:'#f6f7ff',b:'#141833',p:'#4a5694',a:'#4fd6c6'},
 papel:{l:'#ffffff',d:'#c6c6c6',h:'#ffe25a',w:'#ffffff',b:'#111111',p:'#777777',a:'#ffe25a'}};
 // Piezas en relieve: colores naturales de cada material (blancas, negras) y otras parejas que le van bien
-const REAL={madera:[['#e6bd82','#5b2d17'],['#efd3a2','#2c1810'],['#dfae6c','#7b2a1b'],['#f0ddb8','#8a5a2e']],torneo:[['#f2ead8','#26262b'],['#ffffff','#a8202e'],['#f2ead8','#1f4a86'],['#f6efdc','#256044']],marmol:[['#f4f1ea','#2c2f36'],['#f3ece0','#2f5e4a'],['#f5e6e3','#7c2b33'],['#eef1f5','#34507c']],metal:[['#dfe3e8','#a5612f'],['#e8c25e','#4a5059'],['#e4e7ea','#3a4048'],['#efcf86','#8c3b2c']]};
+const REAL={madera:[['#e6bd82','#5b2d17'],['#efd3a2','#2c1810'],['#dfae6c','#7b2a1b'],['#f0ddb8','#8a5a2e']],torneo:[['#f2ead8','#26262b'],['#ffffff','#a8202e'],['#f2ead8','#1f4a86'],['#f6efdc','#256044']],marmol:[['#f4f1ea','#2c2f36'],['#f3ece0','#2f5e4a'],['#f5e6e3','#7c2b33'],['#eef1f5','#34507c']],metal:[['#dfe3e8','#a5612f'],['#e8c25e','#4a5059'],['#e4e7ea','#3a4048'],['#efcf86','#8c3b2c']],cristal:[['#e6f1f6','#33415c'],['#f6e3bd','#7a3a1c'],['#d9f3e6','#1c6350'],['#f7dbe6','#86305a']]};
+// Colores de partida al elegir un juego: los del material o los de su autor
+const NAT={...REAL,rhosgfx:[['#fff2d4','#d1774b'],['#ffffff','#6b58b8'],['#ffe6ee','#c4557a'],['#eaf5e4','#4d9160']]},LIB=window.PIEZASLIB||{};
 // Tableros con textura: colores naturales (claras, oscuras) y otras parejas que les van bien
 const TABS={madera:[['#e4c08a','#8a4f2a'],['#ecd2a2','#5f3320'],['#d9a868','#6e2f1c'],['#efdcb6','#a9743f']],marmol:[['#efece6','#676d75'],['#efe9dd','#3f6b57'],['#f3e6e1','#8d4248'],['#e9edf2','#3f5878']],vinilo:[['#f0eedd','#3f7a4f'],['#f0eedd','#7a4a2c'],['#eef0f2','#2f5f93'],['#eeeeee','#4b4e54']]},TEX=['liso','madera','marmol','vinilo'];
-const SETS=['clasicas','geometricas','volumen','letras','madera','torneo','marmol','metal'],DEF={...STY.violeta,set:'clasicas',tab:'liso',marco:true,modo:'auto',coord:true};
+const SETS=['clasicas','cburnett','chessnut','celtic','fantasy','spatial','rhosgfx','volumen','geometricas','pixel','letras','madera','torneo','marmol','metal','cristal'],DEF={...STY.violeta,set:'clasicas',tab:'liso',marco:true,modo:'auto',coord:true};
 let L={...DEF};
 /* ---------- Piezas ---------- */
 const BASE='<rect x="22" y="80" width="56" height="10" rx="4"/>';
@@ -37,13 +39,18 @@ b:'<path d="M50 12l25 76H25z"/><path class="n" d="M50 38l10 21"/>',
 n:'<path d="M34 88l6-29-20 4-4-15 29-34h16l17 22v52z"/><circle class="d" cx="45" cy="35" r="3.6"/>',
 q:'<path d="M14 30l22 18 14-24 14 24 22-18-10 58H24z"/><circle cx="50" cy="18" r="8"/>',
 k:'<path d="M20 40h60l-9 48H29z"/><path class="x" d="M50 9v27M38 20h24"/><path class="n" d="M36 72h28"/>'};
+// Píxeles: # cuerpo, + detalle. El contorno se calcula.
+const PIX={p:'///6.4/5.6/4.8/4.8/5.6/6.4/4.8/6.4/6.4/5.6/3.10/3.10',r:'//3.2,7.2,11.2/3.2,7.2,11.2/3.10/3.0+10/4.8/4.8/4.8/4.8/4.0+8/3.10/2.12/2.12',n:'/8.1/6.1,8.2/6.6/5.8/4.2+1,7.6/3.10/2.11/2.5,8.5/3.2,7.6/6.6/5.6/4.8/3.10/3.10',b:'/7.2/7.2/6.4/5.4+1,10.1/4.4+1,9.3/4.3+1,8.4/4.8/5.6/6.4/5.0+6/6.4/5.6/3.10/3.10',q:'//0.1,5.1,10.1,15.1/0.2,5.1,10.1,14.2/0.2,4.3,9.3,14.2/1.2,4.3,9.3,13.2/1.2,4.8,13.2/1.14/2.12/2.12/3.10/3.0+10/4.8/2.12/2.12',k:'7.2/5.6/7.2/2.4,7.2,10.4/1.5,7.2,10.5/1.14/1.6+2,9.6/1.6+2,9.6/2.5+2,9.5/3.4+2,9.4/3.10/3.0+10/4.8/2.12/2.12'},pxs={};
+// Cada tramo es «columna.anchura», con «+n» píxeles de detalle detrás
+const pixel=t=>pxs[t]||=(()=>{const g=new Map(),K=(x,y)=>y*32+x;PIX[t].split('/').forEach((r,y)=>r.split(',').forEach(k=>{const m=/^(\d+)\.(\d+)(?:\+(\d+))?$/.exec(k);if(!m)return;let x=+m[1];for(let i=0;i<+m[2];i++)g.set(K(x++,y),1);for(let i=0;i<+(m[3]||0);i++)g.set(K(x++,y),2)}));
+  const o=['','','',''];for(let y=-1;y<17;y++)for(let x=-1;x<17;x++){const v=x>=0&&y>=0&&g.get(K(x,y)),has=(a,b)=>a>=0&&b>=0&&g.has(K(a,b));if(!v){if(has(x-1,y)||has(x+1,y)||has(x,y-1)||has(x,y+1))o[0]+=`M${x} ${y}h1v1h-1z`;continue}o[v===2?3:!has(x+1,y)||!has(x+2,y)&&has(x-3,y)?2:1]+=`M${x} ${y}h1v1h-1z`}return o})();
 /* Piezas en relieve. El archivo trae capas en gris por pieza: contorno, luz, brillo suave, brillo fuerte, reflejo de metal, veta de madera, veta de mármol y sombra. */
 const N=224,ORD='prnbqk',R=[1,1.85,.32,.32,4.6];let raw=null,load=null;const made=new Map();
 const ready=()=>raw?Promise.resolve(true):load||=(async()=>{try{const i=new Image();i.src=window.PIEZAS;await i.decode();const c=document.createElement('canvas');c.width=N*6;c.height=N*8;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);const d=x.getImageData(0,0,N*6,N*8).data;raw=new Uint8Array(N*6*N*8);for(let k=0;k<raw.length;k++)raw[k]=d[k*4];return true}catch{load=null;return false}})();
 const enc=Uint8ClampedArray.from({length:4097},(_,i)=>{const v=i/4096;return 255*(v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055)+.5}),sq=k=>Float32Array.from({length:256},(_,i)=>(i/255)**2*R[k]),Q=[0,sq(1),sq(2),sq(3),sq(4)];
 function relief(mat,t,f){const key=mat+t+f;let u=made.get(key);if(u)return u;const col=rgb(f).map(lin),light=lum(f)>.2,vet=col.map(c=>light?c*.42:c+(.55-c)*.8),cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d'),im=x.createImageData(N,N),o=im.data,W=N*6,x0=ORD.indexOf(t)*N,L=k=>k*N*W;
-  for(let y=0;y<N;y++)for(let i=0;i<N;i++){const p=y*W+x0+i,a=raw[p]/255,s=raw[L(7)+p]/255*.8,A=a+s*(1-a),j=(y*N+i)*4;if(A<.004)continue;const D=Q[1][raw[L(1)+p]]*.62,w=raw[L(5)+p]/255,m=raw[L(6)+p]/255*.8;
-    for(let c=0;c<3;c++){const b=col[c];let v=mat==='madera'?(b*(1-w*.62)+b*b*w*.3)*D+Q[2][raw[L(2)+p]]*.85:mat==='marmol'?(b*(1-m)+vet[c]*m)*D+Q[3][raw[L(3)+p]]:mat==='metal'?b*Q[4][raw[L(4)+p]]*1.02+Q[3][raw[L(3)+p]]*.02:b*D+Q[2][raw[L(2)+p]]*.8;v=v/(1+v*.18)*1.18;o[j+c]=enc[Math.min(4096,v*4096|0)]*a/A}o[j+3]=A*255+.5}
+  for(let y=0;y<N;y++)for(let i=0;i<N;i++){const p=y*W+x0+i,a=raw[p]/255,s=raw[L(7)+p]/255*.8,A=a+s*(1-a),j=(y*N+i)*4;if(A<.004)continue;const D=Q[1][raw[L(1)+p]]*.62,gl=mat==='cristal',hd=gl?Math.min(1,D*(light?1.25:1.1))**(light?2.1:1.4):0,ga=gl?Math.min(1,.70+.28*(1-hd)+Q[3][raw[L(3)+p]]*2):1,AA=gl?a*ga+s*(1-a*ga):A,w=raw[L(5)+p]/255,m=raw[L(6)+p]/255*.8;
+    for(let c=0;c<3;c++){const b=col[c];let v=mat==='madera'?(b*(1-w*.62)+b*b*w*.3)*D+Q[2][raw[L(2)+p]]*.85:mat==='marmol'?(b*(1-m)+vet[c]*m)*D+Q[3][raw[L(3)+p]]:mat==='metal'?b*Q[4][raw[L(4)+p]]*1.02+Q[3][raw[L(3)+p]]*.02:gl?b*(light?.10+.98*hd:.22+1.15*hd)+Q[3][raw[L(3)+p]]*2.2+b*Q[4][raw[L(4)+p]]*.22+Q[2][raw[L(2)+p]]*.3:b*D+Q[2][raw[L(2)+p]]*.8;v=v/(1+v*.18)*1.18;o[j+c]=enc[Math.min(4096,v*4096|0)]*a*ga/AA}o[j+3]=AA*255+.5}
   x.putImageData(im,0,0);u=cv.toDataURL();if(made.size>140)made.clear();made.set(key,u);return u}
 /* ---------- Tableros con textura ---------- */
 const BN=1200,SQ=150,FR=64,tex={},tl={};
@@ -71,11 +78,15 @@ let shown='';
 function boardLook(){const w=document.getElementById('bw'),cv=document.getElementById('bgc'),real=L.tab!=='liso'&&!!tex[L.tab],M=real&&L.marco;if(L.tab!=='liso'&&!tex[L.tab])texture(L.tab).then(ok=>{if(ok){boardLook();PT.look.changed?.()}});
   w.classList.toggle('real',real);w.classList.toggle('marco',M);cv.hidden=!real;const k=[L.tab,L.l,L.d,M]+'';if(real&&k!==shown){paint(cv,L,8,M);shown=k}
   if(M)document.documentElement.style.setProperty('--nf',num(frame(L),L.tab==='vinilo'?mix(L.d,'#000000',.25):mix(L.l,'#ffffff',.2)))}
-let gid=0;
+let gid=0;const lib=new Map();
 /** Dibujo de una pieza. t: tipo en minúscula; w: blanca; o: aspecto (si no se dice, el actual) */
 function piece(t,w,o=L){const f=w?o.w:o.b,dark=on(f)==='#ffffff',edge=dark?'#ffffff':lum(o.b)<.2?o.b:INK,inn=dark?mix(f,'#ffffff',.8):edge;
   if(REAL[o.set]){if(raw)return`<img alt="" draggable="false" src="${relief(o.set,t,f)}">`;ready().then(ok=>ok&&PT.look.changed?.())}
   if(o.set==='letras'){const r=t==='p'?21:39,c=PT.pieceName?.(t)||t.toUpperCase();return`<svg viewBox="0 0 100 100"><circle cx="50" cy="${t==='p'?54:50}" r="${r}" fill="${f}" stroke="${edge}" stroke-width="${w?4:3}"/>${t==='p'?'':`<text x="50" y="68" text-anchor="middle" font-family="Rubik,system-ui,sans-serif" font-weight="700" font-size="50" fill="${dark?'#ffffff':edge}">${c}</text>`}</svg>`}
+  if(o.set==='pixel'){const p=pixel(t),k=dark?mix(f,'#000000',.6):edge,q=[k,f,mix(f,dark?'#ffffff':k,dark?.22:.2),inn];return`<svg viewBox="-1.6 -2.2 19.2 19.2" shape-rendering="crispEdges">${p.map((d,i)=>`<path fill="${q[i]}" d="${d}"/>`).join('')}</svg>`}
+  if(LIB[o.set]){const k=[o.set,t,w,f,o.b]+'';let u=lib.get(k);if(!u){const rh=o.set==='rhosgfx',deep=lum(f)<.045,K=dark?mix(f,'#000000',.62):edge,sh=(g,m)=>hex(rgb(f).map(v=>255*(v/255)**g*(1-m))),
+      C=rh?{F:deep?mix(f,'#ffffff',.24):f,E:sh(2,.05),G:deep?mix(f,'#ffffff',.12):dark||lum(f)<.35?sh(1.25,.06):sh(3.6,.12),J:deep?f:dark||lum(f)<.35?sh(1.5,.18):sh(5,.2),K:'#1a1a1a'}:{F:f,K,D:dark?mix(f,'#ffffff',.9):edge,G:dark?mix(f,'#ffffff',.42):mix(f,K,.24)};
+      u='data:image/svg+xml,'+encodeURIComponent(LIB[o.set][(w?'w':'b')+t].replace(/@([FEGJKD])/g,(m,c)=>C[c]));if(lib.size>400)lib.clear();lib.set(k,u)}return`<img alt="" draggable="false" src="${u}">`}
   const vol=o.set==='volumen',G=o.set==='geometricas'?GEO:CLA,id='pz'+(++gid),fill=vol?`url(#${id})`:f,st=vol&&!dark?mix(f,'#000000',.72):edge,sw=vol?(dark?2:2.6):w?4:3;
   const defs=vol?`<defs><linearGradient id="${id}" x1=".12" x2=".95" y1="0" y2=".25"><stop offset="0" stop-color="${mix(f,'#ffffff',dark?.5:.9)}"/><stop offset=".42" stop-color="${mix(f,'#ffffff',dark?.12:.2)}"/><stop offset="1" stop-color="${mix(f,'#000000',dark?.35:.3)}"/></linearGradient></defs>`:'';
   return`<svg viewBox="0 0 100 100" fill="${fill}" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round">${defs}${G[t].replace(/class="n"/g,`fill="none" stroke="${vol&&!dark?st:inn}"`).replace(/class="d"/g,`fill="${inn}" stroke="none"`).replace(/<path class="x" d="([^"]+)"\/>/,`<path d="$1" fill="none" stroke="${st}" stroke-width="${G===GEO?14:12}"/><path d="$1" fill="none" stroke="${f}" stroke-width="${G===GEO?7:5}"/>`)}</svg>`}
@@ -92,5 +103,5 @@ function apply(o){L={...DEF,...o};for(const k of'ldhwbpa')if(!/^#[0-9a-f]{6}$/i.
   const c=document.createElement('canvas').getContext('2d',{willReadFrequently:true});c.fillStyle=getComputedStyle(document.body).backgroundColor;c.fillRect(0,0,1,1);const bg=hex([...c.getImageData(0,0,1,1).data].slice(0,3));
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',bg);PT.native?.tone?.(dark,bg)}
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>apply(L));
-PT.look={get now(){return L},DEF,STY,SETS,REAL,TEX,TABS,swatch,framed:()=>L.tab!=='liso'&&L.marco&&!!tex[L.tab],ready:()=>Promise.all([REAL[L.set]&&ready(),L.tab!=='liso'&&texture(L.tab).then(boardLook)]),load:()=>{ready();TEX.slice(1).forEach(texture)},apply,piece,ratio,boardUrl,is:o=>Object.keys(o).every(k=>o[k]===L[k])};
+PT.look={get now(){return L},DEF,STY,SETS,REAL,NAT,TEX,TABS,swatch,framed:()=>L.tab!=='liso'&&L.marco&&!!tex[L.tab],ready:()=>Promise.all([REAL[L.set]&&ready(),L.tab!=='liso'&&texture(L.tab).then(boardLook)]),load:()=>{ready();TEX.slice(1).forEach(texture)},apply,piece,ratio,boardUrl,is:o=>Object.keys(o).every(k=>o[k]===L[k])};
 })();

@@ -27,6 +27,8 @@ const fromTags=h=>({w:known(h.White),b:known(h.Black),res:h.Result||'*',date:kno
 const toTags=h=>{const t={Event:h.event||'?',Site:h.site||'?',Date:h.date||'????.??.??',Round:h.round||'?',White:h.w||'?',Black:h.b||'?',Result:h.res||'*'};if(h.we)t.WhiteElo=String(h.we);if(h.be)t.BlackElo=String(h.be);if(h.eco)t.ECO=h.eco;if(h.annot)t.Annotator=h.annot;return t};
 const rest=()=>new Promise(r=>setTimeout(r));
 const ext=n=>(n.match(/\.(\w+)$/)||[])[1]?.toLowerCase()||'',base=n=>n.split('/').pop().replace(/\.\w+$/,'');
+// Carpeta de la que viene un archivo (al arrastrar una carpeta o dentro de un .zip)
+const dirOf=x=>[x.dir,...x.name.split('/').slice(0,-1)].filter(Boolean).join('/');
 
 /* ---- Índice de un PGN: dónde empieza y acaba cada partida ---- */
 async function indexPgn(blob,tick){
@@ -57,27 +59,27 @@ async function unzip(f){
 /* ---- Importar ---- */
 const NEED={cbh:['cbh','cbg','cbp','cbt'],'2cbh':['2cbh','2cbg','2lid']},USE={cbh:['cbh','cbg','cba','cbp','cbt','cbc'],'2cbh':['2cbh','2cbg','2cba','2lid']};
 const readers=async(kind,f)=>kind==='cbh'?PT.openCbh(f):PT.open2cbh(f);
-// files: [{name,file}]. on(fase, 0..1, partidas). Devuelve {made:[meta], bad:[{name,why,miss}]}.
+// files: [{name,file,dir}]. on(fase, 0..1, partidas). Devuelve {made:[meta], dirs:[carpeta de origen], bad:[{name,why,miss}]}.
 PT.importFiles=async(files,on=()=>{})=>{
-  const made=[],bad=[],list=[];const tick=async(a,b,c)=>{on(a,b,c);await rest()};
+  const made=[],dirs=[],bad=[],list=[];const tick=async(a,b,c)=>{on(a,b,c);await rest()};
   for(const x of files){const n=x.name,e=ext(n);try{
-    if(e==='zip'){await tick('unpack',0,0);for(const y of await unzip(x.file))list.push(y)}
-    else if(e==='gz'){list.push({name:n.replace(/\.gz$/i,''),file:await new Response(x.file.stream().pipeThrough(new DecompressionStream('gzip'))).blob()})}
+    if(e==='zip'){await tick('unpack',0,0);for(const y of await unzip(x.file))list.push({...y,dir:x.dir})}
+    else if(e==='gz'){list.push({dir:x.dir,name:n.replace(/\.gz$/i,''),file:await new Response(x.file.stream().pipeThrough(new DecompressionStream('gzip'))).blob()})}
     else list.push(x)}catch{bad.push({name:n,why:'broken'})}}
-  for(let i=0;i<list.length;i++){const x=list[i],e=ext(x.name);if(e!=='cbv'&&e!=='cbz')continue;list.splice(i--,1);try{const f=x.file;const out=await PT.openCbv(Object.assign(f,{}),()=>tick('unpack',0,0));list.push(...out)}catch(er){bad.push({name:x.name,why:e==='cbz'||er.message==='cbz'?'locked':'broken'})}}
-  const by={};for(const x of list)(by[base(x.name).toLowerCase()]??={n:base(x.name),f:{}}).f[ext(x.name)]=x.file;
+  for(let i=0;i<list.length;i++){const x=list[i],e=ext(x.name);if(e!=='cbv'&&e!=='cbz')continue;list.splice(i--,1);try{const f=x.file;const out=await PT.openCbv(Object.assign(f,{}),()=>tick('unpack',0,0));list.push(...out.map(y=>({name:y.name,file:y.file,dir:dirOf(x)})))}catch(er){bad.push({name:x.name,why:e==='cbz'||er.message==='cbz'?'locked':'broken'})}}
+  const by={};for(const x of list)(by[(dirOf(x)+'/'+base(x.name)).toLowerCase()]??={n:base(x.name),d:dirOf(x),f:{}}).f[ext(x.name)]=x.file;
   for(const g of Object.values(by))for(const kind of['2cbh','cbh']){const part=USE[kind].some(e=>g.f[e])||(kind==='cbh'&&['cbs','cbe','cbj','cbb'].some(e=>g.f[e]));if(!part)continue;
     const miss=NEED[kind].filter(e=>!g.f[e]);if(miss.length){if(kind==='cbh'||g.f['2cbh']||g.f['2cbg']||g.f['2lid'])bad.push({name:g.n+'.'+kind,why:'miss',miss:miss.map(m=>g.n+'.'+m)});continue}
     try{const src={};for(const e of USE[kind])if(g.f[e])src[e]=g.f[e];const r=await readers(kind,src),rows=[],ids=[];for(let i=0;i<r.count;i+=2000){const hs=await r.heads(i,2000);for(let j=0;j<hs.length;j++){const h=hs[j];if(!h)continue;if(h.x){h.w=await r.titles(h);h.res=''}rows.push(row(h));ids.push(i+j)}await tick('index',Math.min(1,(i+2000)/r.count),rows.length)}
-      if(!rows.length){bad.push({name:g.n+'.'+kind,why:'empty'});continue}made.push(await keep(g.n,kind,src,rows,ids,null,tick))}
+      if(!rows.length){bad.push({name:g.n+'.'+kind,why:'empty'});continue}made.push(await keep(g.n,kind,src,rows,ids,null,tick));dirs.push(g.d)}
     catch(er){bad.push({name:g.n+'.'+kind,why:/quota/i.test(er?.name||'')?'full':'broken',er})}}
   for(const x of list){const e=ext(x.name);if(/^(2?cb\w|2l[icg]d|cbtt|cbgi|ini|flags|ck[no123]|cp[no123]|ci[tb]2?|html?|jpe?g|png|gif|ico|css|bmp|txt~)$/.test(e))continue;
     if(/^(si4|sg4|sn4|si5|sg5|sn5|cbf|cbi|ctg|bin|pdf|docx?|epub)$/.test(e)){if(!/^(sg|sn|cbi)/.test(e))bad.push({name:x.name,why:'other'});continue}
     try{let blob=x.file;if(e==='epd'||e==='fen'){const t=text(await PT.bytes(blob)).split(/\r?\n/).map(s=>s.trim()).filter(Boolean),o=[];for(const s of t){const p=s.replace(/;.*$/,'').split(/\s+/),f=[p[0],p[1]||'w',p[2]||'-',p[3]||'-',/^\d+$/.test(p[4])?p[4]:0,/^\d+$/.test(p[5])?p[5]:1].join(' ');try{new PT.Pos(f)}catch{continue}const id=(s.match(/id\s+"([^"]+)"/)||[])[1]||'FEN '+(o.length+1);o.push(`[Event "${id}"]\n[White "${id}"]\n[SetUp "1"]\n[FEN "${f}"]\n[Result "*"]\n\n*\n`)}blob=new Blob([o.join('\n')])}
-      const r=await indexPgn(blob,(a,n)=>tick('index',a,n));if(!r.rows.length){bad.push({name:x.name,why:'empty'});continue}made.push(await keep(base(x.name),'pgn',{pgn:blob},r.rows,r.A,r.B,tick))}
+      const r=await indexPgn(blob,(a,n)=>tick('index',a,n));if(!r.rows.length){bad.push({name:x.name,why:'empty'});continue}made.push(await keep(base(x.name),'pgn',{pgn:blob},r.rows,r.A,r.B,tick));dirs.push(dirOf(x))}
     catch(er){bad.push({name:x.name,why:/quota/i.test(er?.name||'')?'full':'broken',er})}}
   if(made.length)try{navigator.storage?.persist?.()}catch{}
-  return{made,bad}};
+  return{made,dirs,bad}};
 const PART=20000;
 async function keep(name,kind,src,rows,A,B,tick){
   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),meta={id,name,kind,count:rows.length,size:Object.values(src).reduce((a,b)=>a+b.size,0),added:Date.now(),exts:Object.keys(src)};
@@ -87,7 +89,7 @@ async function keep(name,kind,src,rows,A,B,tick){
   return meta}
 PT.dropDb=async id=>{await S.del('dbs',id);await S.drop('blobs',id+'/');await S.drop('rows',id+'/');await S.drop('kv','mine:'+id+':')};
 PT.listDbs=async()=>(await S.all('dbs')).sort((a,b)=>b.added-a.added);
-PT.renameDb=async(m,name)=>{m.name=name;await S.set('dbs',m.id,m)};
+PT.saveDb=m=>S.set('dbs',m.id,m);
 
 /* ---- Abrir una base ---- */
 const wrap=(meta,rows,get)=>({meta,rows,async game(i){const g=await get(i);g.tags||={};g.info=PT.unrow(rows[i]);g.opening=opening(g.tags);PT.walkClk(g.root);return g}});
