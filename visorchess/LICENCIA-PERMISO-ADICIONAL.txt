@@ -29,7 +29,8 @@ Logo
 
 The logo (a king over a coloured board: the app icon, the splash image and the
 drawing in the header) is not free software and is not covered by the GNU GPL.
-It belongs to its owner and is used here with permission. Under section 7(e),
+It is (c) Francisco Fernandez Lozano, Jaquememory chess school, and is used
+here with permission. Under section 7(e),
 no trademark rights are granted. If you distribute a modified version, replace
 the logo with your own.
 
@@ -41,5 +42,6 @@ Resumen en español (vale el texto en inglés): el código de Visor Chess es
 libre con licencia GPL v3 o posterior. Su autora permite además unirlo a las
 librerías de Google y de Apple que necesitan las apps y distribuirlo en sus
 tiendas. Ese permiso no afecta a Stockfish, que es de sus autores. El logo no es
-código libre: es de su titular, se usa con su permiso y no se puede reutilizar.
+código libre: es de Francisco Fernandez Lozano (escuela de ajedrez
+Jaquememory), se usa con su permiso y no se puede reutilizar.
 Las piezas de otros autores tienen su propia licencia (LICENCIAS-PIEZAS.txt).
