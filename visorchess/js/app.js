@@ -213,9 +213,9 @@ function rows(force){const g=$('gl'),h=g.clientHeight;if(!h||!D)return;const a=M
 const marks=()=>document.querySelectorAll('#gl button').forEach(b=>b.setAttribute('aria-current',+b.dataset.i===gi));
 $('gl').onscroll=()=>rows();$('gl').onclick=async e=>{const b=e.target.closest('button');if(b&&await select(+b.dataset.i)!==false){G.db=D.meta.id;closeLib()}};
 let ft=0;$('gq').oninput=()=>{clearTimeout(ft);ft=setTimeout(filter,D.rows.length>5e4?250:60)};$('gs').onchange=filter;
-$('bLib').onclick=()=>{$('lib').classList.add('on');if(!$('gv').hidden)rows(true)};$('lX').onclick=closeLib;$('lBack').onclick=upLib;
+$('bLib').onclick=()=>{if(LK.now.off&&wide())return setLook({off:false});$('lib').classList.add('on');if(!$('gv').hidden)rows(true)};$('lX').onclick=closeLib;$('lBack').onclick=upLib;
 async function importList(list){busy=true;try{return await importAll(list)}finally{busy=false}}
-async function importAll(list){const into=cur;lib();$('lib').classList.add('on');const p=el('p','',T('wait'));$('msgs').replaceChildren(p);const r=await PT.importFiles(list,(f,a,n)=>{p.textContent=f==='unpack'?T('unpacking'):T('reading',{n:(n||0).toLocaleString(uiCode())})});p.remove();
+async function importAll(list){const into=cur;if(LK.now.off&&wide())setLook({off:false});lib();$('lib').classList.add('on');const p=el('p','',T('wait'));$('msgs').replaceChildren(p);const r=await PT.importFiles(list,(f,a,n)=>{p.textContent=f==='unpack'?T('unpacking'):T('reading',{n:(n||0).toLocaleString(uiCode())})});p.remove();
   for(const b of r.bad){PT.last=b.er||PT.last;msg({miss:'badMiss',locked:'badLocked',empty:'badEmpty',other:'badOther',full:'badFull'}[b.why]||'badBroken',{m:b.name,n:(b.miss||[]).join(', ')},true)}
   if(r.made.length){await place(r.made,r.dirs,into);if(r.made.length===1)await openDb(r.made[0],true);else{await openDb(r.made[0]);cur=into;lib();$('lib').classList.add('on')}r.made.forEach(m=>msg('added',{m:m.name}))}await dbs();return r}
 // Pone lo recién añadido en la carpeta abierta. Si se arrastró una carpeta con varias bases, repite sus subcarpetas.
@@ -296,11 +296,27 @@ function lookUi(){const n=LK.now,fill=(id,L)=>{const h=$(id),f=[...h.children].i
   fill('lkS',LK.SETS.map(s=>{const R=LK.NAT[s],c=n.set===s?{}:R?{w:R[0][0],b:R[0][1],...(real?{}:{fw:n.w,fb:n.b})}:real?{w:n.fw||LK.DEF.w,b:n.fb||LK.DEF.b}:{};return[{set:s},mini(n,four({set:s,...c})),T('p_'+s),1,c]}));
   fill('lkP',(real?[...real,...PAIRS.slice(0,4)]:PAIRS).map(([w,b],i)=>[{w,b},dots(w,b),T('lkPieces')+' '+(i+1)]));fill('lkA',K.map(k=>[pick(k,'pa'),dots(LK.STY[k].p,LK.STY[k].a),T('s_'+k)]));
   fill('lkM',['auto','claro','oscuro'].map(m=>[{modo:m},el('span','',T('m_'+m)),T('m_'+m)]));
-  document.querySelectorAll('#dLook [data-k]').forEach(i=>{if(i!==document.activeElement||i.value!==n[i.dataset.k])i.value=n[i.dataset.k]});$('lkZ').value=n.tam;$('lkZn').textContent=Math.round(n.tam)+' %';$('lkC').checked=n.coord;$('lkF').checked=n.marco;$('lkFr').hidden=n.tab==='liso';$('lkW1').hidden=LK.ratio(n.l,n.d)>=1.35;$('lkW2').hidden=LK.ratio(n.w,n.b)>=1.8}
-let cq=null;document.querySelectorAll('#dLook [data-k]').forEach(i=>i.oninput=()=>{if(!cq)requestAnimationFrame(()=>{const o=cq;cq=null;setLook(o)});cq={...cq,[i.dataset.k]:i.value}});// Tamaño del tablero: mientras se mueve solo cambia el ancho; al soltar se guarda.
-const sizeTo=v=>{document.documentElement.style.setProperty('--z',v/100);$('lkZ').value=v;$('lkZn').textContent=Math.round(v)+' %'};$('lkZ').oninput=e=>sizeTo(+e.target.value);$('lkZ').onchange=e=>setLook({tam:+e.target.value});
-$('grip').onpointerdown=e=>{if(e.button)return;e.preventDefault();hideTip();const g=$('grip'),st=document.documentElement.style,w0=$('left').offsetWidth;st.setProperty('--z',.5);const half=$('left').offsetWidth;sizeTo(LK.now.tam);let v=LK.now.tam;g.setPointerCapture(e.pointerId);document.body.classList.add('tam');
-  g.onpointermove=m=>{v=Math.max(60,Math.min(150,(w0+m.clientX-e.clientX)/half*50));sizeTo(v)};g.onpointerup=g.onpointercancel=()=>{g.onpointermove=g.onpointerup=g.onpointercancel=null;document.body.classList.remove('tam');if(v!==LK.now.tam)setLook({tam:Math.round(v)})}};$('grip').ondblclick=()=>setLook({tam:100});
+  document.querySelectorAll('#dLook [data-k]').forEach(i=>{if(i!==document.activeElement||i.value!==n[i.dataset.k])i.value=n[i.dataset.k]});sizeUi(n[kz()[0]]);$('lkC').checked=n.coord;$('lkF').checked=n.marco;$('lkFr').hidden=n.tab==='liso';$('lkW1').hidden=LK.ratio(n.l,n.d)>=1.35;$('lkW2').hidden=LK.ratio(n.w,n.b)>=1.8}
+let cq=null;document.querySelectorAll('#dLook [data-k]').forEach(i=>i.oninput=()=>{if(!cq)requestAnimationFrame(()=>{const o=cq;cq=null;setLook(o)});cq={...cq,[i.dataset.k]:i.value}});/* Reparto de la pantalla: ancho de la biblioteca, tamaño del tablero (uno con la biblioteca a la vista y otro sin ella) y dónde van los botones y el módulo */
+const wide=()=>innerWidth>=1080,mid=()=>innerWidth>=680,root=document.documentElement.style,kz=()=>LK.now.off&&wide()?['tamO','ancO']:['tam','anc'];let big=false;
+const baseW=()=>mid()?Math.min(innerWidth*(wide()?.46:.54),Math.max(wide()?340:330,innerHeight-276)):innerHeight*.5,smallW=()=>Math.min(baseW(),Math.max(340,innerHeight-(engOn?276+nl*34:276)));
+const maxW=()=>Math.min(Math.max(300,wide()?Math.min(innerWidth,1500)-340-(LK.now.off?0:Math.min(LK.now.lw,innerWidth-680)):innerWidth-306),Math.max(340,innerHeight-114));
+function panels(v){if(v===big)return;big=v;document.body.classList.toggle('ancho',v);if(v){$('side').prepend($('eng'));$('side').append($('nav'))}else{$('wBot').after($('nav'));$('nav').after($('eng'))}}
+function sizeUi(z){root.setProperty('--z',z/100);$('lkZ').value=z;$('lkZn').textContent=Math.round(z)+' %'}
+LK.arrange=()=>{const n=LK.now,[a,b]=kz(),off=n.off&&wide();document.body.classList.toggle('sinlib',off);root.setProperty('--lw',n.lw+'px');panels(mid()&&n[b]);sizeUi(n[a]);$('bHide').dataset.h=off?'hShow':'hHide';$('bHide').setAttribute('aria-label',T(off?'hShow':'hHide'))};
+// Pone el tablero a un ancho y devuelve lo que hay que guardar
+function sizeTo(W){const[a,b]=kz(),v=mid()&&W>smallW()*1.03,z=Math.max(50,Math.min(200,W/baseW()*100));panels(v);sizeUi(z);return{[a]:Math.round(z*10)/10,[b]:v}}
+$('lkZ').oninput=e=>sizeTo(e.target.value/100*baseW());$('lkZ').onchange=e=>setLook(sizeTo(e.target.value/100*baseW()));
+// Arrastrar: move(x) recibe lo que se ha movido; end(x) guarda. En árabe y otros idiomas de derecha a izquierda va al revés.
+function drag(el,cls,start){el.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('button'))return;e.preventDefault();hideTip();const s=start(),x0=e.clientX,k=cls==='tamx'&&document.documentElement.dir==='rtl'?-1:1;let last=0,go=false;el.setPointerCapture(e.pointerId);el.classList.add('on');document.body.classList.add(cls);
+  el.onpointermove=m=>{last=(m.clientX-x0)*k;if(go||Math.abs(last)>2){go=true;s.move(last)}};el.onpointerup=el.onpointercancel=()=>{el.onpointermove=el.onpointerup=el.onpointercancel=null;el.classList.remove('on');document.body.classList.remove(cls);if(go)s.end(last)}})}
+const sizer=()=>{const w=$('left').offsetWidth,m=maxW();let o;return{move:x=>o=sizeTo(Math.max(220,Math.min(m,w+x))),end:()=>o&&setLook(o)}},normal=()=>{const[a,b]=kz();setLook({[a]:LK.DEF[a],[b]:LK.DEF[b]})};
+drag($('grip'),'tam',sizer);drag($('b2'),'tamx',sizer);$('grip').ondblclick=$('b2').ondblclick=normal;
+drag($('b1'),'tamx',()=>{const off=LK.now.off,w=off?0:$('lib').offsetWidth,fit=x=>Math.max(200,Math.min(460,w+x));return{move:x=>{if(!off)root.setProperty('--lw',fit(x)+'px')},end:x=>setLook(w+x<130?{off:true}:{off:false,lw:Math.round(fit(x))})}});
+$('b1').ondblclick=e=>{if(!e.target.closest('button'))setLook({lw:300,off:false})};$('bHide').onclick=()=>setLook({off:!LK.now.off});
+const keys=(el,f)=>el.addEventListener('keydown',e=>{const d={ArrowLeft:-20,ArrowRight:20}[e.key];if(d){e.preventDefault();e.stopPropagation();f(d)}else if(e.key==='Enter'&&el.id==='b1'){e.preventDefault();$('bHide').click()}});
+keys($('b2'),d=>setLook(sizeTo(Math.max(220,Math.min(maxW(),$('left').offsetWidth+d)))));keys($('b1'),d=>{if(LK.now.off)return d>0&&setLook({off:false});const w=$('lib').offsetWidth+d;setLook(w<200?{off:true}:{lw:Math.min(460,w)})});
+let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(LK.arrange)});
 $('lkF').onchange=e=>setLook({marco:e.target.checked});$('lkC').onchange=e=>setLook({coord:e.target.checked});$('lkR').onclick=()=>setLook(LK.DEF);
 const lkT=[...$('lkTab').children],lookTab=b=>{for(const t of lkT){t.setAttribute('aria-selected',t===b);$(t.dataset.p).hidden=t!==b}$('dLook').scrollTop=0};lookTab(lkT[0]);lkT.forEach(t=>t.onclick=()=>lookTab(t));
 $('bLook').onclick=()=>{closeLib();LK.load();const r=$('board').getBoundingClientRect();$('dLook').style.setProperty('--bt',Math.min(Math.round(r.bottom+8),innerHeight-260)+'px');lookUi();$('dLook').showModal();$('dLook').scrollTop=0};

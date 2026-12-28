@@ -30,13 +30,20 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px;min-height:0;p
 #top select,claude-header select{width:auto;max-width:132px}
 @media(max-width:460px){#brand{display:none}#bLib{margin-inline-end:auto}#top select,claude-header select{max-width:112px}}
 /* Estructura */
-main{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,min(var(--z,1)*min(46vw,max(340px,100dvh - var(--r,276px))),max(min(46vw,max(340px,100dvh - var(--r,276px))),min(100vw,1500px) - 640px),max(340px,100dvh - 96px))) minmax(0,1fr);gap:20px;padding:4px 18px 14px;max-width:1500px;width:100%;margin:auto}
+main{--B:min(46vw,max(340px,100dvh - 276px));--L:min(var(--lw,300px),100vw - 680px);--cap:max(340px,100dvh - var(--r,276px));--ava:max(300px,min(100vw,1500px) - var(--L) - 340px);flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,var(--L)) 20px minmax(0,min(var(--z,1)*var(--B),var(--ava),var(--cap))) 20px minmax(0,1fr);padding:4px 18px 14px;max-width:1500px;width:100%;margin:auto}
+/* Con el tablero grande, los botones y el módulo pasan al panel de jugadas y el tablero usa toda la altura */
+.ancho main{--cap:max(340px,100dvh - 114px)}
+@media(min-width:1080px){.sinlib main{--L:0px;grid-template-columns:20px minmax(0,min(var(--z,1)*var(--B),var(--ava),var(--cap))) 20px minmax(0,1fr);padding-left:8px}.sinlib #lib{display:none}}
+.bar{display:none;position:relative;place-items:center;cursor:col-resize;touch-action:none;-webkit-user-select:none;user-select:none}.bar::before{content:"";position:absolute;inset:0 9px;border-radius:2px;background:var(--rule)}.bar::after{content:"";position:absolute;inset:0 -4px}.bar:hover::before,.bar.on::before,.bar:focus-visible::before{background:var(--sun);inset:0 8px}.bar:focus-visible{outline:none}
+.bar i{position:relative;width:8px;height:46px;border-radius:5px;background:var(--bg);border:1px solid var(--soft)}.bar button{position:relative;z-index:1;width:20px;min-height:46px;padding:0;border-radius:7px;color:var(--soft)}.bar button:hover{color:var(--ink)}.bar button svg{width:16px;height:16px;fill:currentColor;flex:none}.sinlib #bHide svg{transform:scaleX(-1)}
+@media(min-width:680px){#b2{display:grid}}@media(min-width:1080px){#b1{display:grid}}
+#side>#eng{margin:0 0 6px}#side>#nav{margin-top:6px}body.tamx{cursor:col-resize;user-select:none;-webkit-user-select:none}
 #lib,#left,#side{min-height:0;display:flex;flex-direction:column}
 @media(min-width:680px){#left{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}#left>*{flex:none}}
-@media(max-width:1079px){main{grid-template-columns:minmax(0,min(var(--z,1)*min(54vw,max(330px,100dvh - var(--r,276px))),max(min(54vw,max(330px,100dvh - var(--r,276px))),100vw - 310px),max(330px,100dvh - 96px))) minmax(0,1fr)}
+@media(max-width:1079px){main{--B:min(54vw,max(330px,100dvh - 276px));--ava:max(300px,100vw - 306px);grid-template-columns:minmax(0,min(var(--z,1)*var(--B),var(--ava),var(--cap))) 20px minmax(0,1fr)}
 #lib{position:fixed;inset:0;z-index:5;background:var(--bg);padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));display:none}#lib.on{display:flex}}
 @media(min-width:680px) and (max-width:1079px){#lib{inset:0 auto 0 0;width:380px;box-shadow:0 0 0 100vmax color-mix(in srgb,var(--deep) 60%,transparent)}}
-@media(min-width:1080px){.nar{display:none!important}}
+@media(min-width:1080px){.nar{display:none!important}.sinlib #bLib{display:inline-flex!important;margin-inline-end:8px}}
 @media(max-width:679px){main{display:flex;flex-direction:column;gap:6px;padding:0 10px}#left{flex:none;width:min(100%,var(--z,1)*50dvh);margin:0 auto}#side{flex:1}}
 /* Biblioteca */
 #lib header{display:flex;align-items:center;gap:8px;min-height:44px;margin-bottom:8px}

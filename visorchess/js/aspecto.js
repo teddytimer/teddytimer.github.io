@@ -23,7 +23,7 @@ const REAL={madera:[['#e6bd82','#5b2d17'],['#efd3a2','#2c1810'],['#dfae6c','#7b2
 const NAT={...REAL,rhosgfx:[['#fff2d4','#d1774b'],['#ffffff','#6b58b8'],['#ffe6ee','#c4557a'],['#eaf5e4','#4d9160']]},LIB=window.PIEZASLIB||{};
 // Tableros con textura: colores naturales (claras, oscuras) y otras parejas que les van bien
 const TABS={madera:[['#e4c08a','#8a4f2a'],['#ecd2a2','#5f3320'],['#d9a868','#6e2f1c'],['#efdcb6','#a9743f']],marmol:[['#efece6','#676d75'],['#efe9dd','#3f6b57'],['#f3e6e1','#8d4248'],['#e9edf2','#3f5878']],vinilo:[['#f0eedd','#3f7a4f'],['#f0eedd','#7a4a2c'],['#eef0f2','#2f5f93'],['#eeeeee','#4b4e54']]},TEX=['liso','madera','marmol','vinilo'];
-const SETS=['cburnett','clasicas','chessnut','celtic','fantasy','spatial','rhosgfx','volumen','geometricas','pixel','letras','madera','torneo','marmol','metal','cristal'],DEF={...STY.papel,p:STY.violeta.p,a:STY.violeta.a,tam:100,set:'cburnett',tab:'liso',marco:true,modo:'auto',coord:true};
+const SETS=['cburnett','clasicas','chessnut','celtic','fantasy','spatial','rhosgfx','volumen','geometricas','pixel','letras','madera','torneo','marmol','metal','cristal'],DEF={...STY.papel,p:STY.violeta.p,a:STY.violeta.a,tam:100,anc:false,tamO:150,ancO:true,lw:300,off:false,set:'cburnett',tab:'liso',marco:true,modo:'auto',coord:true};
 let L={...DEF};
 /* ---------- Piezas ---------- */
 const BASE='<rect x="22" y="80" width="56" height="10" rx="4"/>';
@@ -93,11 +93,11 @@ function piece(t,w,o=L){const f=w?o.w:o.b,dark=on(f)==='#ffffff',edge=dark?'#fff
 /* ---------- Aplicar ---------- */
 const boardUrl=(l,d)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'><path fill='${l}' d='M0 0h8v8H0z'/><path stroke='${d}' stroke-dasharray='1' d='M1 .5h8M0 1.5h8M1 2.5h8M0 3.5h8M1 4.5h8M0 5.5h8M1 6.5h8M0 7.5h8'/></svg>`)}")`;
 const num=(s,o)=>ratio(s,o)>=3?o:on(s); // color de los números sobre una casilla
-function apply(o){L={...DEF,...o};for(const k of'ldhwbpa')if(!/^#[0-9a-f]{6}$/i.test(L[k]))L[k]=DEF[k];if(!SETS.includes(L.set))L.set=DEF.set;if(!TEX.includes(L.tab))L.tab=DEF.tab;L.tam=Math.max(50,Math.min(160,+L.tam||100));
+function apply(o){L={...DEF,...o};for(const k of'ldhwbpa')if(!/^#[0-9a-f]{6}$/i.test(L[k]))L[k]=DEF[k];if(!SETS.includes(L.set))L.set=DEF.set;if(!TEX.includes(L.tab))L.tab=DEF.tab;for(const k of['tam','tamO'])L[k]=Math.max(50,Math.min(200,+L[k]||DEF[k]));L.lw=Math.max(200,Math.min(460,+L.lw||300));
   const s=document.documentElement.style,set=(k,v)=>v===null?s.removeProperty(k):s.setProperty(k,v),t=tone(L.p),same=L.p===DEF.p;
   document.documentElement.classList.toggle('tinte',!same);set('--h',same?null:t.h.toFixed(1));set('--k',same?null:t.k.toFixed(3));set('--pri',L.p);
-  set('--z',L.tam/100);set('--sun',L.a);set('--on',on(L.a));set('--mark',L.h);set('--cl',L.l);set('--cd',L.d);set('--pw',L.w);set('--pb',L.b);set('--nl',num(L.l,mix(L.d,'#000000',.3)));set('--nd',num(L.d,'#ffffff'));set('--board',boardUrl(L.l,L.d));
-  boardLook();
+  set('--sun',L.a);set('--on',on(L.a));set('--mark',L.h);set('--cl',L.l);set('--cd',L.d);set('--pw',L.w);set('--pb',L.b);set('--nl',num(L.l,mix(L.d,'#000000',.3)));set('--nd',num(L.d,'#ffffff'));set('--board',boardUrl(L.l,L.d));
+  PT.look?.arrange?.();boardLook();
   s.colorScheme=L.modo==='claro'?'light':L.modo==='oscuro'?'dark':'';document.getElementById('board').classList.toggle('sin',!L.coord);
   const dark=L.modo==='oscuro'||L.modo==='auto'&&(document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches);
   const c=document.createElement('canvas').getContext('2d',{willReadFrequently:true});c.fillStyle=getComputedStyle(document.body).backgroundColor;c.fillRect(0,0,1,1);const bg=hex([...c.getImageData(0,0,1,1).data].slice(0,3));
